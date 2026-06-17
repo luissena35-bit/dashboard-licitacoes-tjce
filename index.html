@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Licitações — TJCE 2023–2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface2: #f1efe8;
+    --border: rgba(0,0,0,0.10);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --blue: #378ADD;
+    --blue-bg: #e6f1fb;
+    --blue-text: #185fa5;
+    --green: #1D9E75;
+    --green-bg: #e1f5ee;
+    --green-text: #0f6e56;
+    --pink: #D4537E;
+    --amber: #BA7517;
+    --amber-bg: #faeeda;
+    --amber-text: #854f0b;
+    --purple: #7F77DD;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 68px;
+  }
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+  .logo-wrap img {
+    height: 44px;
+    width: auto;
+  }
+  .logo-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border);
+  }
+  .header-title {
+    display: flex;
+    flex-direction: column;
+  }
+  .header-title span:first-child {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .header-title span:last-child {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .header-spacer { flex: 1; }
+  .header-badge {
+    font-size: 11px;
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+
+  /* LAYOUT */
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 1.75rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 2rem 0 0.75rem;
+  }
+
+  /* METRIC CARDS */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 0.5rem;
+  }
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .metric .m-label { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+  .metric .m-value { font-size: 22px; font-weight: 500; color: var(--text); }
+  .metric .m-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* CHART CARD */
+  .chart-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .chart-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 0.75rem;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .charts-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .charts-two { grid-template-columns: 1fr; } }
+
+  /* YEAR TABS */
+  .year-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    font-family: inherit;
+    transition: background 0.12s, color 0.12s;
+  }
+  .tab:hover { background: var(--surface2); }
+  .tab.active {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+  .detail-card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-label { font-size: 13px; color: var(--text2); flex: 1; }
+  .status-bar { height: 5px; border-radius: 3px; opacity: 0.35; }
+  .status-count { font-size: 13px; font-weight: 500; min-width: 24px; text-align: right; }
+  .status-pct { font-size: 11px; color: var(--text3); min-width: 28px; text-align: right; }
+
+  .modal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 13px;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-label { color: var(--text2); }
+  .modal-count { font-weight: 500; }
+
+  .delta {
+    font-size: 11px;
+    font-weight: 400;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .delta-up { background: var(--green-bg); color: var(--green-text); }
+  .delta-down { background: #fcebeb; color: #a32d2d; }
+  .delta-na { background: var(--surface2); color: var(--text3); }
+
+  .alert-warning {
+    background: var(--amber-bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--amber-text);
+    margin-bottom: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 2rem 0 1rem;
+    border-top: 0.5px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo-wrap" href="https://www.tjce.jus.br" target="_blank">
+    <img src="https://portal.tjce.jus.br/uploads/2024/03/cropped-ICOTJCE-270x270.png" alt="Logo TJCE" onerror="this.style.display='none'">
+    <div class="logo-divider"></div>
+    <div class="header-title">
+      <span>Tribunal de Justiça do Estado do Ceará</span>
+      <span>Secretaria de Governança Institucional — SEGOV</span>
+    </div>
+  </a>
+  <div class="header-spacer"></div>
+  <span class="header-badge">Atualizado: jun/2026</span>
+</header>
+
+<main>
+  <h1 class="page-title">Dashboard de Licitações</h1>
+  <p class="page-sub">Processos licitatórios do TJCE — 2023 a 2026 · Valores em reais</p>
+
+  <div class="section-label">Visão geral — 2023 a 2026</div>
+  <div class="metric-grid">
+    <div class="metric">
+      <div class="m-label">Total de licitações</div>
+      <div class="m-value">160</div>
+      <div class="m-sub">todos os anos</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">Valor estimado total</div>
+      <div class="m-value">R$ 2,0 bi</div>
+      <div class="m-sub">somatório 2023–2026</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">Valor contratado total</div>
+      <div class="m-value">R$ 1,2 bi</div>
+      <div class="m-sub">somatório 2023–2026</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">Taxa de êxito média</div>
+      <div class="m-value">73%</div>
+      <div class="m-sub">processos homologados</div>
+    </div>
+  </div>
+
+  <div class="section-label">Evolução anual — valores em R$ milhões</div>
+  <div class="chart-card">
+    <div class="chart-card-title">Estimado × Arrematado × Contratado</div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>Estimado</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Arrematado</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#D4537E;"></span>Contratado</span>
+    </div>
+    <div style="position:relative;width:100%;height:260px;">
+      <canvas id="chartEvolucao" role="img" aria-label="Gráfico de barras agrupadas com valores estimado, arrematado e contratado por ano de 2023 a 2026">2023: estimado R$480M, contratado R$401M. 2024: estimado R$784M, contratado R$477M. 2025: estimado R$271M, contratado R$230M. 2026: estimado R$481M (parcial), contratado R$108M.</canvas>
+    </div>
+  </div>
+
+  <div class="charts-two">
+    <div class="chart-card">
+      <div class="chart-card-title">Quantidade de licitações por ano</div>
+      <div style="position:relative;width:100%;height:180px;">
+        <canvas id="chartQtd" role="img" aria-label="Barras com quantidade de licitações por ano: 52 em 2023, 52 em 2024, 33 em 2025, 23 em 2026">52, 52, 33, 23 licitações por ano.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Taxa de economia (estimado vs. contratado)</div>
+      <div style="position:relative;width:100%;height:180px;">
+        <canvas id="chartEcon" role="img" aria-label="Percentual de economia obtida em cada ano">Economia: 2023 16%, 2024 39%, 2025 15%, 2026 77% (parcial).</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Detalhamento por ano</div>
+  <div class="year-tabs">
+    <button class="tab active" onclick="showYear(2023, this)">2023</button>
+    <button class="tab" onclick="showYear(2024, this)">2024</button>
+    <button class="tab" onclick="showYear(2025, this)">2025</button>
+    <button class="tab" onclick="showYear(2026, this)">2026</button>
+  </div>
+  <div id="year-detail"></div>
+</main>
+
+<footer>
+  Tribunal de Justiça do Estado do Ceará · Secretaria de Governança Institucional (SEGOV) · Dados extraídos das planilhas oficiais de licitações 2023–2026
+</footer>
+
+<script>
+const DATA = {
+  2023: {
+    count: 52, estimado: 480.48, arrematado: 403.43, contratado: 401.56,
+    status: { 'Homologada': 36, 'Revogada': 1, 'Não informado': 12, 'Deserta': 1, 'Fracassada': 2 },
+    modal: { 'Pregão Eletrônico': 27, 'BID – CI': 7, 'Concorrência Presencial': 12, 'BID – SQC': 5, 'BID – SBQC': 1 },
+    prev: null, parcial: false
+  },
+  2024: {
+    count: 52, estimado: 784.26, arrematado: 477.51, contratado: 477.51,
+    status: { 'Homologada': 42, 'Fracassada': 5, 'Deserta': 2, 'Revogada': 1, 'Não informado': 2 },
+    modal: { 'Pregão Eletrônico': 43, 'Concorrência Presencial': 4, 'BID – CI': 3, 'Cotação Eletrônica': 1, 'Pregão Presencial': 1 },
+    prev: 480.48, parcial: false
+  },
+  2025: {
+    count: 33, estimado: 271.36, arrematado: 230.20, contratado: 230.20,
+    status: { 'Homologada': 31, 'Deserta': 1, 'Aguardando abertura': 1 },
+    modal: { 'Pregão Eletrônico': 30, 'Concorrência Eletrônica': 3 },
+    prev: 784.26, parcial: false
+  },
+  2026: {
+    count: 23, estimado: 481.65, arrematado: 108.64, contratado: 108.64,
+    status: { 'Homologada': 5, 'Em análise': 5, 'Aguardando abertura': 6, 'Aguardando doc.': 2, 'Declarado vencedor': 2, 'Aguardando prazo': 1, 'Fracassada': 2 },
+    modal: { 'Pregão Eletrônico': 18, 'Concorrência Eletrônica': 4, 'Cotação Eletrônica': 1 },
+    prev: 271.36, parcial: true
+  }
+};
+
+const STATUS_COLORS = {
+  'Homologada': '#1D9E75', 'Revogada': '#E24B4A', 'Fracassada': '#E24B4A',
+  'Deserta': '#BA7517', 'Não informado': '#888780', 'Aguardando abertura': '#378ADD',
+  'Em análise': '#7F77DD', 'Aguardando doc.': '#7F77DD',
+  'Declarado vencedor': '#639922', 'Aguardando prazo': '#BA7517'
+};
+
+new Chart(document.getElementById('chartEvolucao'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','2024','2025','2026'],
+    datasets: [
+      { label: 'Estimado', data: [480.48, 784.26, 271.36, 481.65], backgroundColor: '#378ADD', borderRadius: 3 },
+      { label: 'Arrematado', data: [403.43, 477.51, 230.20, 108.64], backgroundColor: '#1D9E75', borderRadius: 3 },
+      { label: 'Contratado', data: [401.56, 477.51, 230.20, 108.64], backgroundColor: '#D4537E', borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: R$ ${ctx.parsed.y.toFixed(1)} M` } } },
+    scales: {
+      x: { ticks: { color: '#888780', font: { size: 12 } }, grid: { display: false } },
+      y: { ticks: { color: '#888780', font: { size: 11 }, callback: v => 'R$ ' + v + 'M' }, grid: { color: 'rgba(0,0,0,0.06)' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartQtd'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','2024','2025','2026'],
+    datasets: [{ label: 'Licitações', data: [52, 52, 33, 23], backgroundColor: ['#7F77DD','#7F77DD','#7F77DD','#AFA9EC'], borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} licitações` } } },
+    scales: {
+      x: { ticks: { color: '#888780', font: { size: 12 } }, grid: { display: false } },
+      y: { ticks: { color: '#888780', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' }, suggestedMax: 60 }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartEcon'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','2024','2025','2026*'],
+    datasets: [{ label: 'Economia %', data: [16.4, 39.1, 15.2, 77.4], backgroundColor: ['#1D9E75','#1D9E75','#1D9E75','#9FE1CB'], borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Economia: ${ctx.parsed.y.toFixed(1)}%` } } },
+    scales: {
+      x: { ticks: { color: '#888780', font: { size: 12 } }, grid: { display: false } },
+      y: { ticks: { color: '#888780', font: { size: 11 }, callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.06)' }, suggestedMax: 100 }
+    }
+  }
+});
+
+function showYear(year, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const d = DATA[year];
+  const pct = d.prev ? ((d.estimado - d.prev) / d.prev * 100) : null;
+  const pctStr = pct !== null ? (pct >= 0 ? '+' + pct.toFixed(0) + '%' : pct.toFixed(0) + '%') : '–';
+  const pctClass = pct === null ? 'delta-na' : (pct >= 0 ? 'delta-up' : 'delta-down');
+  const economia = d.estimado > 0 ? ((d.estimado - d.contratado) / d.estimado * 100) : 0;
+
+  const statusHtml = Object.entries(d.status).map(([k, v]) => {
+    const p = ((v / d.count) * 100).toFixed(0);
+    const color = STATUS_COLORS[k] || '#888780';
+    const w = Math.max(6, Math.round(v / d.count * 180));
+    return `<div class="status-row">
+      <div class="status-dot" style="background:${color};"></div>
+      <div class="status-label">${k}</div>
+      <div class="status-bar" style="background:${color};width:${w}px;"></div>
+      <div class="status-count">${v}</div>
+      <div class="status-pct">${p}%</div>
+    </div>`;
+  }).join('');
+
+  const modalHtml = Object.entries(d.modal).map(([k, v]) =>
+    `<div class="modal-row"><span class="modal-label">${k}</span><span class="modal-count">${v}</span></div>`
+  ).join('');
+
+  const alertHtml = d.parcial ? `<div class="alert-warning">⚠ Ano em curso — vários processos ainda em análise ou aguardando abertura. Valores arrematados/contratados são parciais.</div>` : '';
+
+  document.getElementById('year-detail').innerHTML = `
+    ${alertHtml}
+    <div class="metric-grid" style="margin-bottom:1rem;">
+      <div class="metric">
+        <div class="m-label">Processos</div>
+        <div class="m-value">${d.count}</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Valor estimado <span class="delta ${pctClass}">${pctStr}</span></div>
+        <div class="m-value">R$ ${d.estimado.toFixed(1)} M</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Valor contratado</div>
+        <div class="m-value">R$ ${d.contratado.toFixed(1)} M</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Economia obtida</div>
+        <div class="m-value">${economia.toFixed(1)}%</div>
+        <div class="m-sub">estimado vs. contratado</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-card">
+        <div class="detail-card-title">Status dos processos</div>
+        ${statusHtml}
+      </div>
+      <div class="detail-card">
+        <div class="detail-card-title">Modalidade</div>
+        ${modalHtml}
+      </div>
+    </div>
+  `;
+}
+
+showYear(2023, document.querySelector('.tab.active'));
+</script>
+</body>
+</html>
